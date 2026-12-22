@@ -12,17 +12,19 @@ function siteBaseUrl(): string
         }
     }
 
-    return 'https://mamtascro.org';
+    return 'https://mamtaascro.org';
 }
 
 function isSitePreview(): bool
 {
     $canonical = parse_url(siteBaseUrl());
-    $request = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''));
+    $hostHeader = (string) ($_SERVER['HTTP_HOST'] ?? '');
+    $requestHost = strtolower((string) preg_replace('/:\d+$/', '', trim($hostHeader)));
+    $canonicalHost = strtolower((string) ($canonical['host'] ?? 'mamtaascro.org'));
     $scriptFolder = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
-    return strcasecmp($request['host'] ?? '', $canonical['host'] ?? '') !== 0
-        || ($request['port'] ?? 443) !== ($canonical['port'] ?? 443)
-        || $scriptFolder !== rtrim($canonical['path'] ?? '', '/');
+
+    return $requestHost !== $canonicalHost
+        || $scriptFolder !== rtrim((string) ($canonical['path'] ?? ''), '/');
 }
 
 function siteStructuredData(array $site, array $page, string $url, string $image): array
@@ -41,17 +43,50 @@ function siteStructuredData(array $site, array $page, string $url, string $image
         'about' => ['@id' => $organizationId],
         'primaryImageOfPage' => ['@type' => 'ImageObject', 'url' => $image, 'caption' => $page['alt']],
     ];
+    if (!empty($page['keywords'])) {
+        $webPage['keywords'] = $page['keywords'];
+    }
 
     $graph = [
         [
-            '@type' => 'Organization',
+            '@type' => ['Organization', 'ResearchOrganization'],
             '@id' => $organizationId,
             'name' => $site['name'],
-            'alternateName' => $site['fullName'],
+            'legalName' => $site['fullName'],
+            'alternateName' => ['MAMTA SCRO India', $site['fullName']],
             'url' => $home,
             'logo' => ['@type' => 'ImageObject', 'url' => $home . $site['logo'], 'width' => 192, 'height' => 192],
+            'image' => $image,
             'email' => $site['email'],
             'telephone' => $site['telephone'],
+            'founder' => [
+                '@type' => 'Person',
+                'name' => 'Paramveer Singh',
+                'jobTitle' => 'Founder & Chief Executive Officer',
+            ],
+            'foundingLocation' => [
+                '@type' => 'Place',
+                'name' => 'New Delhi, India',
+            ],
+            'areaServed' => 'IN',
+            'knowsAbout' => [
+                'Bhagat Singh Single-Stage Reusable Rocket',
+                'Tankless Launch Vehicle Architecture',
+                'Liquid-Propellant Rocket Propulsion',
+                '3D-Printed LPBF Inconel-718 & GRCop-42 Regenerative Nozzles',
+                'Orbital Research Satellites & Space Telescopes',
+                'LEO MEO GSO Satellite Deployment',
+                'Astrophysics, Cosmology & Particle Physics',
+            ],
+            'sameAs' => [$home],
+            'contactPoint' => [
+                '@type' => 'ContactPoint',
+                'telephone' => $site['telephone'],
+                'email' => $site['email'],
+                'contactType' => 'general enquiries',
+                'areaServed' => 'IN',
+                'availableLanguage' => ['English', 'Hindi'],
+            ],
             'address' => [
                 '@type' => 'PostalAddress',
                 'streetAddress' => $site['streetAddress'],
@@ -66,6 +101,8 @@ function siteStructuredData(array $site, array $page, string $url, string $image
             '@id' => $websiteId,
             'url' => $home,
             'name' => $site['name'],
+            'alternateName' => $site['fullName'],
+            'description' => $site['pages']['home']['description'],
             'inLanguage' => 'en-IN',
             'publisher' => ['@id' => $organizationId],
         ],

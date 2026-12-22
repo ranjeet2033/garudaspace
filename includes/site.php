@@ -251,10 +251,10 @@ function modelViewer(string $model, string $name, string $poster): void
 }
 
 $gallery = [
-    ['gallery-vehicle.webp', 'Reusable launch vehicle', 'Vehicle', '3D render of an ivory and graphite research rocket.', 'vehicle.php'],
-    ['gallery-engine.webp', 'Rocket engine exterior', 'Propulsion', '3D studio render of a metallic rocket engine concept.', 'propulsion.php'],
-    ['gallery-cutaway.webp', 'Engine cutaway', 'Propulsion', '3D concept render of a rocket engine with colored streams and glowing exhaust.', 'propulsion.php#engine-cycle'],
-    ['gallery-satellite.webp', 'Orbital research satellite', 'Research', '3D render of a research satellite with solar arrays and a reflective dish.', 'research.php'],
+    ['gallery-vehicle.webp', 'Bhagat Singh reusable vehicle', 'Vehicle', '3D render of the Bhagat Singh single-stage tankless reusable launch vehicle by MAMTA SCRO.', 'vehicle.php'],
+    ['gallery-engine.webp', 'Engine & 3D-printed LPBF nozzle', 'Propulsion', '3D studio render of the liquid rocket engine exterior and LPBF Inconel-copper regenerative cooling nozzle.', 'propulsion.php#printed-nozzle'],
+    ['gallery-cutaway.webp', 'Rocket engine cutaway', 'Propulsion', '3D concept render of a liquid rocket engine cutaway showing cryogenic propellant channels and exhaust.', 'propulsion.php#engine-cycle'],
+    ['gallery-satellite.webp', 'Modern orbital research satellite', 'Research', '3D render of an orbital research satellite with optical and SAR sensors, laser link, Hall thruster and GaAs arrays.', 'research.php'],
 ];
 $canonical = siteBaseUrl() . '/' . $pageDetails['path'];
 $imagePath = 'assets/images/' . $pageDetails['image'];
@@ -262,7 +262,7 @@ $shareImage = siteBaseUrl() . '/' . $imagePath;
 [$shareWidth, $shareHeight, $shareType] = getimagesize(dirname(__DIR__) . '/' . $imagePath);
 $structuredData = siteStructuredData($site, $pageDetails, $canonical, $shareImage);
 $preview = isSitePreview();
-$showLegacyLinks = $preview || siteBaseUrl() !== 'https://mamtascro.org';
+$robotsPolicy = $preview ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 ?>
 <!DOCTYPE html>
 <html lang="en-IN">
@@ -272,9 +272,19 @@ $showLegacyLinks = $preview || siteBaseUrl() !== 'https://mamtascro.org';
     <meta name="theme-color" content="#080d0a">
     <title><?= e($pageDetails['title']) ?></title>
     <meta name="description" content="<?= e($pageDetails['description']) ?>">
-    <meta name="robots" content="<?= $preview ? 'noindex, follow' : 'max-image-preview:large' ?>">
+    <?php if (!empty($pageDetails['keywords'])): ?><meta name="keywords" content="<?= e($pageDetails['keywords']) ?>"><?php endif; ?>
+    <meta name="author" content="<?= e($site['name']) ?>">
+    <meta name="robots" content="<?= e($robotsPolicy) ?>">
+    <meta name="googlebot" content="<?= e($robotsPolicy) ?>">
+    <meta name="geo.region" content="IN-DL">
+    <meta name="geo.placename" content="New Delhi">
+    <meta name="geo.position" content="28.701726;77.271329">
+    <meta name="ICBM" content="28.701726, 77.271329">
     <link rel="canonical" href="<?= e($canonical) ?>">
+    <link rel="alternate" hreflang="en-IN" href="<?= e($canonical) ?>">
+    <link rel="alternate" hreflang="x-default" href="<?= e($canonical) ?>">
     <link rel="icon" type="image/png" sizes="192x192" href="<?= e($site['logo']) ?>">
+    <link rel="apple-touch-icon" href="<?= e($site['logo']) ?>">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="<?= e($site['name']) ?>">
     <meta property="og:locale" content="en_IN">
@@ -282,11 +292,16 @@ $showLegacyLinks = $preview || siteBaseUrl() !== 'https://mamtascro.org';
     <meta property="og:description" content="<?= e($pageDetails['description']) ?>">
     <meta property="og:url" content="<?= e($canonical) ?>">
     <meta property="og:image" content="<?= e($shareImage) ?>">
+    <meta property="og:image:secure_url" content="<?= e($shareImage) ?>">
     <meta property="og:image:type" content="<?= e(image_type_to_mime_type($shareType)) ?>">
     <meta property="og:image:width" content="<?= $shareWidth ?>">
     <meta property="og:image:height" content="<?= $shareHeight ?>">
     <meta property="og:image:alt" content="<?= e($pageDetails['alt']) ?>">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<?= e($pageDetails['title']) ?>">
+    <meta name="twitter:description" content="<?= e($pageDetails['description']) ?>">
+    <meta name="twitter:url" content="<?= e($canonical) ?>">
+    <meta name="twitter:image" content="<?= e($shareImage) ?>">
     <meta name="twitter:image:alt" content="<?= e($pageDetails['alt']) ?>">
     <script type="application/ld+json"><?= json_encode($structuredData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
     <link rel="preload" href="assets/fonts/display.woff2" as="font" type="font/woff2" crossorigin>
@@ -431,8 +446,14 @@ case 'home': ?>
     <section class="engine-preview" id="engine-preview" aria-labelledby="engine-preview-heading">
         <div class="shell">
             <div class="section-head">
-                <div><p class="eyebrow"><span class="signal-dot"></span>3D PROPULSION</p><h2 id="engine-preview-heading">Rocket engine <span class="accent">cutaway.</span></h2></div>
-                <div><?php button('propulsion.php#engine-cycle', 'Full engine page', 'outline'); ?></div>
+                <div><p class="eyebrow"><span class="signal-dot"></span>3D PROPULSION &amp; ADDITIVE HARDWARE</p><h2 id="engine-preview-heading">Rocket engine <span class="accent">cutaway.</span></h2></div>
+                <div>
+                    <p class="muted" style="margin-bottom:14px">Interactive liquid-propellant turbopump engine cutaway paired with our 3D-printed LPBF Inconel-718 &amp; GRCop-42 regenerative cooling nozzle.</p>
+                    <div class="actions" style="margin-top:0">
+                        <?php button('propulsion.php#engine-cycle', 'Full engine page', 'outline'); ?>
+                        <?php button('propulsion.php#printed-nozzle', '3D-printed nozzle', 'outline'); ?>
+                    </div>
+                </div>
             </div>
             <?php modelViewer('engine', 'Rocket engine', 'gallery-cutaway.webp'); ?>
         </div>
@@ -470,7 +491,7 @@ case 'home': ?>
             <div>
                 <p class="eyebrow"><span class="signal-dot"></span>FOUNDER &amp; CEO</p>
                 <h3>Paramveer Singh</h3>
-                <p class="lede">Founder and Chief Executive Officer of MAMTA SCRO (<?= e($site['fullName']) ?>), leading the Mission Universe initiative for single-stage reusable launch and space research from New Delhi, India.</p>
+                <p class="lede">Founder and Chief Executive Officer of MAMTA SCRO (<?= e($site['fullName']) ?>), alongside Co-Founder Mamta Singh, leading the Mission Universe program for the Bhagat Singh single-stage reusable launch vehicle and orbital space research from Yamuna Vihar, New Delhi, India.</p>
                 <div class="actions">
                     <?php button('team.php', 'Explore our team'); ?>
                     <?php button('contact.php', 'Contact the organization', 'outline'); ?>
@@ -494,26 +515,25 @@ case 'about':
     <section class="shell section split">
         <figure class="editorial-image"><img src="assets/images/gallery-satellite.webp" alt="Concept render of a research satellite with an antenna and solar arrays" width="1280" height="853" loading="lazy" decoding="async"><figcaption>Mission Universe · Research satellite concept</figcaption></figure>
         <div>
-            <h2>Mission Universe.</h2>
-            <p class="lede">The initiative describes a single-stage, fully reusable rocket designed by the organization to launch satellites and space telescopes simultaneously into LEO, MEO and GSO orbits. We are committed to pushing the boundaries of space research and technology for a sustainable future.</p>
+            <h2>Mission Universe &amp; organization overview.</h2>
+            <p class="lede">Headquartered in Yamuna Vihar, North East Delhi, MAMTA SCRO (<?= e($site['fullName']) ?>) leads Mission Universe—developing the Bhagat Singh single-stage, tankless, fully reusable rocket to launch satellites and space telescopes simultaneously into LEO, MEO and GSO orbits. We are committed to pushing the boundaries of space research and technology for a sustainable future.</p>
             <div class="actions">
                 <?php button('mission.php', 'Read our mission'); ?>
-                <?php button('team.php', 'Meet our team', 'outline'); ?>
+                <?php button('vehicle.php', 'Explore Bhagat Singh rocket', 'outline'); ?>
             </div>
         </div>
     </section>
     <section class="shell section section--compact" aria-labelledby="about-focus">
         <div class="archive-heading"><h2 id="about-focus">Research areas.</h2></div>
         <?php features([
-            ['AEROSPACE', 'Reusable launch', 'MAMTA SCRO’s concept features a single-stage, tankless, fully reusable vehicle designed to deploy satellites and telescope payloads simultaneously to LEO, MEO and GSO classes.'],
-            ['INSTRUMENTS', 'Satellites & landers', 'The organization is interested in instruments for orbital observation and in lander concepts for studying planetary environments and gravity.'],
-            ['SCIENCE', 'Cosmology & particle physics', 'The stated research interests include dark matter, dark energy and particles such as photons, gluons and hadrons.'],
+            ['AEROSPACE', 'Bhagat Singh reusable launch', 'MAMTA SCRO’s concept features a single-stage, tankless, fully reusable vehicle designed to deploy satellites and telescope payloads simultaneously to LEO, MEO and GSO classes.'],
+            ['INSTRUMENTS', 'Satellites & landers', 'The organization develops orbital observation instruments—optical telescopes, synthetic-aperture radar, Hall-effect ion thrusters—and planetary lander concepts.'],
+            ['SCIENCE', 'Cosmology & particle physics', 'Research interests span dark matter, dark energy, quantum astrophysics and fundamental particles including photons, gluons and hadrons.'],
         ]); ?>
         <article class="information-panel hindi-summary" lang="hi">
-            <h2>संस्था का परिचय</h2>
-            <p>ममता एससीआरओ नई दिल्ली स्थित एक अंतरिक्ष अनुसंधान संस्था है। मिशन यूनिवर्स के तहत संस्था पुनः प्रयोज्य प्रक्षेपण यान, उपग्रहों, दूरबीनों और वैज्ञानिक उपकरणों की अवधारणाओं पर ध्यान देती है। ब्रह्मांड विज्ञान और कण भौतिकी भी इसके शोध के विषय हैं।</p>
+            <h2>संस्था का परिचय (MAMTA SCRO)</h2>
+            <p>ममता एससीआरओ (मॉलिक्यूल एटॉमिक मोमेंटम थर्मो एंड स्पेस कॉसमॉस रिसर्च ऑर्गनाइजेशन) यमुना विहार, नई दिल्ली स्थित एक अंतरिक्ष अनुसंधान संस्था है। मिशन यूनिवर्स के तहत संस्था बिना फ्यूल टैंक वाले सिंगल-स्टेज पूरी तरह पुनः प्रयोज्य रॉकेट “भगत सिंह”, उपग्रहों, स्पेस टेलीस्कोप, 3D-प्रिंटेड रॉकेट नोज़ल, ब्रह्मांड विज्ञान और कण भौतिकी के शोध पर कार्य करती है।</p>
         </article>
-        <?php if ($showLegacyLinks): ?><a class="source-link" href="https://mamtascro.org/about.php">Original MAMTA SCRO About page <span aria-hidden="true">↗</span></a><?php endif; ?>
     </section>
     <?php collaboration(); break;
 
@@ -522,22 +542,24 @@ case 'mission':
     ?>
     <section class="shell section split">
         <figure class="editorial-image"><img src="assets/images/orbit.webp" alt="Concept illustration of a satellite above Earth" width="1672" height="941" loading="lazy" decoding="async"><figcaption>Concept illustration · Earth observation</figcaption></figure>
-        <div><h2>Space science for public benefit.</h2>
-            <p class="lede">Mission Universe aims to support research and engineering in India—featuring a single-stage, fully reusable rocket designed to launch satellites and space telescopes simultaneously to LEO, MEO and GSO orbits. We are committed to pushing the boundaries of space research and technology for a sustainable future.</p>
-            <?php button('research.php', 'Explore our research', 'outline'); ?>
+        <div><h2>Reusable launch &amp; space science for public benefit.</h2>
+            <p class="lede">Mission Universe connects aerospace engineering with fundamental science in India—featuring the Bhagat Singh single-stage, tankless, fully reusable rocket built to launch satellites and space telescopes simultaneously into LEO, MEO and GSO orbits. We are committed to pushing the boundaries of space research and technology for a sustainable future.</p>
+            <div class="actions">
+                <?php button('vehicle.php', 'Explore Bhagat Singh rocket'); ?>
+                <?php button('research.php', 'Explore our research', 'outline'); ?>
+            </div>
         </div>
     </section>
     <section class="shell section section--compact" aria-labelledby="mission-priorities">
         <div class="archive-heading"><h2 id="mission-priorities">Mission priorities.</h2></div>
         <?php features([
-            ['LAUNCH', 'Reusable spaceflight', 'A single-stage, fully reusable rocket designed to launch satellites and telescope payloads simultaneously in one mission, deploying across Low Earth (LEO), Medium Earth (MEO) and Geosynchronous (GSO) orbits.'],
-            ['COSMOS', 'Cosmology research', 'Study questions about dark matter, dark energy and the structure of the universe through observation and research.'],
-            ['PUBLIC BENEFIT', 'Space science for society', 'Explore public-interest uses of space data, including Earth observation, and how research findings can be shared.'],
-            ['INSTRUMENTS', 'Satellite & lander concepts', 'Explore instruments for satellites and landers that could study gravity and other features of planetary environments.'],
-            ['FUNDAMENTALS', 'Particle physics', 'Explore electrons, protons, neutrons, photons and gluons, and how those particles relate to matter and radiation.'],
-            ['ENGINEERING', 'Space technology in India', 'Support research into materials, propulsion and spacecraft concepts in India.'],
+            ['LAUNCH', 'Reusable spaceflight', 'A single-stage, tankless, fully reusable rocket designed to launch satellites and telescope payloads simultaneously in one mission across Low Earth (LEO), Medium Earth (MEO) and Geosynchronous (GSO) orbits.'],
+            ['COSMOS', 'Cosmology research', 'Study questions about dark matter, dark energy and the large-scale structure of the universe through observation and theoretical research.'],
+            ['PUBLIC BENEFIT', 'Space science for society', 'Explore public-interest uses of orbital Earth observation data and share open educational aerospace resources across India.'],
+            ['INSTRUMENTS', 'Satellite & lander concepts', 'Develop multi-payload satellites with optical telescopes, SAR radar and planetary lander instruments to measure gravity and surface environments.'],
+            ['FUNDAMENTALS', 'Particle physics', 'Study electrons, protons, neutrons, photons, gluons and hadrons and their role in cosmic radiation and matter.'],
+            ['PROPULSION', '3D-printed aerospace engineering', 'Advance additive-manufactured LPBF Inconel-copper regenerative rocket nozzles and liquid propulsion systems in India.'],
         ]); ?>
-        <?php if ($showLegacyLinks): ?><a class="source-link" href="https://mamtascro.org/our-mission.php">Original MAMTA SCRO mission page <span aria-hidden="true">↗</span></a><?php endif; ?>
     </section>
     <?php collaboration('Mission Universe team', 'Meet the team', 'team.php'); break;
 
@@ -550,18 +572,20 @@ case 'propulsion':
     $otherLabel = $engine ? 'Explore the launch vehicle' : 'Explore propulsion';
     intro(
         $pageDetails['name'],
-        $engine ? 'Rocket engine cutaway in 3D' : 'Reusable launch vehicle concept',
-        $engine ? 'Follow propellant intake, combustion and exhaust in an interactive model of a liquid-propellant rocket engine. Switch views to inspect the exterior.' : 'A single-stage, fully reusable rocket designed by MAMTA SCRO to launch satellites and space telescopes simultaneously in one mission across LEO, MEO and GSO orbits.'
+        $engine ? 'Rocket engine & 3D-printed LPBF nozzle' : 'Bhagat Singh single-stage reusable launch vehicle',
+        $engine
+            ? 'Explore MAMTA SCRO’s liquid-propellant rocket engine cutaway—from turbopumps and injector to combustion and exhaust—plus our LPBF 3D-printed Inconel-copper regenerative cooling nozzle.'
+            : 'Inspect Bhagat Singh, a single-stage, tankless, fully reusable rocket designed by MAMTA SCRO to launch satellites and space telescopes simultaneously in one mission across LEO, MEO and GSO orbits.'
     );
     ?>
     <section class="shell section section--viewer"<?= $engine ? ' id="engine-cycle"' : '' ?>>
         <?php modelViewer($engine ? 'engine' : 'rocket', $name, $poster); ?>
         <div class="viewer-notes">
-            <div><h2><?= $engine ? 'How to read the engine model.' : 'What the vehicle model shows.' ?></h2></div>
+            <div><h2><?= $engine ? 'How to read the liquid rocket engine.' : 'What the Bhagat Singh model shows.' ?></h2></div>
             <div><p><?= $engine
-                ? 'The cutaway exposes the chamber and nozzle. The exterior shows the bell, casing and mounting ring. The colors distinguish the separate propellant paths from the hot exhaust.'
-                : 'Designed as a single-stage, tankless, fully reusable launch vehicle, it carries satellites and space telescopes simultaneously to LEO, MEO and GSO orbit classes while recovering intact. We are committed to pushing the boundaries of space research and technology for a sustainable future.' ?></p>
-            <p class="model-disclosure"><?= $engine ? 'Educational model of general rocket-engine principles.' : 'Concept model of the Mission Universe vehicle.' ?></p>
+                ? 'The cutaway exposes the turbopumps, coaxial injector, combustion chamber and LPBF helical-lattice regenerative nozzle bell. Color coding separates cryogenic fuel and oxidizer paths from superheated supersonic exhaust.'
+                : 'Designed as a single-stage, tankless, fully reusable launch vehicle without internal fuel tanks, Bhagat Singh houses dual satellite and space telescope payloads inside its composite fairing and recovers vertically using deployable aft landing legs.' ?></p>
+            <p class="model-disclosure"><?= $engine ? 'Interactive 3D propulsion & additive manufacturing model by MAMTA SCRO.' : 'Concept 3D model of the Mission Universe Bhagat Singh vehicle.' ?></p>
             <?php button($other, $otherLabel, 'outline'); ?></div>
         </div>
     </section>
@@ -572,9 +596,17 @@ case 'propulsion':
                     <p class="eyebrow"><span class="signal-dot"></span> Additive propulsion hardware</p>
                     <h2>3D-printed regenerative nozzle.</h2>
                 </div>
-                <p class="muted">Inspect the single-piece LPBF Inconel-718 and GRCop-42 bell, internal helical cooling channels, toroidal exit plenum and live laser-sintering layer simulation.</p>
+                <p class="muted">Inspect the single-piece LPBF Inconel-718 and GRCop-42 bell, 48 conformal helical cooling channels, toroidal exit plenum and live laser-sintering layer simulation.</p>
             </div>
             <?php modelViewer('nozzle', '3D-Printed LPBF Nozzle', 'gallery-cutaway.webp'); ?>
+        </section>
+        <section class="shell section section--compact" aria-labelledby="propulsion-highlights">
+            <div class="archive-heading"><h2 id="propulsion-highlights">LPBF nozzle &amp; propulsion architecture.</h2></div>
+            <?php features([
+                ['BI-METALLIC LPBF', 'Inconel-718 & GRCop-42', 'Laser Powder Bed Fusion sinters a high-conductivity copper inner thermal liner directly bonded to a high-temperature Inconel-718 structural outer jacket.'],
+                ['ACTIVE COOLING', '48 conformal channels', 'Integral wall channels route cold cryogenic fuel from the toroidal exit manifold upward past the Mach 1 throat before feeding the main injector.'],
+                ['ISO-GRID STIFFENING', 'Helical lattice bell', 'Counter-rotating external 3D-printed ribs resist hoop pressure loads and combustion acoustic vibration while minimizing dry propulsion mass.'],
+            ]); ?>
         </section>
     <?php endif; ?>
     <?php if (!$engine): ?>
@@ -592,7 +624,7 @@ case 'propulsion':
     <?php collaboration('Research and engineering enquiries', 'Contact MAMTA SCRO', 'contact.php?topic=Research%20collaboration#enquiry'); break;
 
 case 'research':
-    intro($pageDetails['name'], 'Space research and satellite concepts', 'MAMTA SCRO’s published research priorities include orbital observation, satellite and lander instruments, cosmology and particle physics.');
+    intro($pageDetails['name'], 'Space research & orbital satellite systems', 'MAMTA SCRO researches orbital Earth observation, next-generation multi-payload satellites, cosmology (dark matter & dark energy) and fundamental particle physics.');
     ?>
     <section class="shell section section--compact" aria-labelledby="research-areas">
         <div class="archive-heading"><h2 id="research-areas">Scientific research interests.</h2></div>
@@ -609,6 +641,11 @@ case 'research':
                 <p>Explore the octagonal MLI bus, optical telescope &amp; SAR radar, Ka-band &amp; laser inter-satellite links, spinning reaction wheels, Hall-effect ion thruster and articulated GaAs solar arrays.</p>
             </div>
             <?php modelViewer('satellite', 'Modern research satellite', 'gallery-satellite.webp'); ?>
+        </div>
+        <div class="feature-grid" style="margin-top:clamp(24px,3.5vw,42px)">
+            <article class="feature"><p class="eyebrow">SENSING PAYLOAD</p><h3>Optical &amp; SAR Earth sensors</h3><p>Dual nadir-pointing multispectral optical telescope and synthetic-aperture radar antenna engineered for all-weather LEO and MEO observation.</p></article>
+            <article class="feature"><p class="eyebrow">COMMUNICATIONS</p><h3>Ka-Band &amp; laser downlink</h3><p>Gimbaled high-gain parabolic dish paired with an optical laser inter-satellite terminal for high-throughput telemetry to New Delhi ground stations.</p></article>
+            <article class="feature"><p class="eyebrow">PROPULSION &amp; POWER</p><h3>Hall ion thruster &amp; GaAs arrays</h3><p>Articulated multi-junction solar wings power internal 3-axis reaction wheels, star trackers and a Xenon Hall-effect electric thruster for orbit raising.</p></article>
         </div>
     </section>
     <?php collaboration('Research collaboration', 'Contact the research team', 'contact.php?topic=Research%20collaboration#enquiry'); break;
@@ -637,30 +674,24 @@ case 'gallery':
             </div>
         </dialog>
     </section>
-    <?php if ($showLegacyLinks): ?>
-    <section class="shell section section--compact" aria-labelledby="gallery-archive-title">
-        <div class="information-panel information-panel--split">
-            <div><h2 id="gallery-archive-title">Original gallery.</h2><p>Browse MAMTA SCRO’s original collection of 19 illustrations about astronauts, satellites and space exploration.</p></div>
-            <?php button('https://mamtascro.org/gallery.php', 'Open original gallery', 'outline'); ?>
-        </div>
-    </section>
-    <?php endif; break;
+    <?php break;
 
 case 'team':
-    intro($pageDetails['name'], 'Leadership and team', 'MAMTA SCRO’s published team roster covers laboratory research, IT, office operations, technical support and finance.');
+    intro($pageDetails['name'], 'Founder Paramveer Singh & leadership team', 'Meet MAMTA SCRO Founder & CEO Paramveer Singh, Co-Founder Mamta Singh, and the New Delhi leadership and engineering roster across research, laboratory, IT, operations and finance.');
     ?>
     <section class="shell section section--compact">
         <article class="leader">
-            <img src="assets/images/founder.webp" alt="Paramveer Singh, founder and CEO of MAMTA SCRO" width="760" height="842" loading="lazy" decoding="async">
-            <div><p class="eyebrow"><span class="signal-dot"></span>FOUNDER & CEO</p><h2>Paramveer Singh</h2>
-                <p class="lede">MAMTA SCRO identifies Paramveer Singh as its founder and chief executive officer.</p>
+            <img src="assets/images/founder.webp" alt="Paramveer Singh, Founder and Chief Executive Officer of MAMTA SCRO" width="760" height="842" loading="lazy" decoding="async">
+            <div><p class="eyebrow"><span class="signal-dot"></span>FOUNDER &amp; CEO</p><h2>Paramveer Singh</h2>
+                <p class="lede">Paramveer Singh serves as Founder and Chief Executive Officer of MAMTA SCRO (<?= e($site['fullName']) ?>), alongside Co-Founder Mamta Singh, directing aerospace engineering, Mission Universe and space science outreach from Yamuna Vihar, New Delhi.</p>
                 <?php button('contact.php', 'Contact the organization', 'outline'); ?>
             </div>
         </article>
         <div class="team-roster">
-            <h2>Research & operations</h2>
+            <h2>Research &amp; operations leadership</h2>
             <ul>
             <?php foreach ([
+                ['Mamta Singh', 'Co-Founder'],
                 ['Babeeta Singh Rajput', 'Office Incharge'],
                 ['Mukesh Kumar', 'IT Manager'],
                 ['Archana Rajput', 'Lab Incharge'],
@@ -675,7 +706,6 @@ case 'team':
             <?php endforeach; ?>
             </ul>
         </div>
-        <?php if ($showLegacyLinks): ?><a class="source-link" href="https://mamtascro.org/ourteam.php">Original MAMTA SCRO team roster <span aria-hidden="true">↗</span></a><?php endif; ?>
     </section>
     <?php collaboration('Recruitment information', 'Careers and vacancies', 'careers.php'); break;
 
@@ -691,13 +721,14 @@ case 'contact':
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && isset($_GET['topic']) && in_array($_GET['topic'], $topics, true)) {
         $values['topic'] = $_GET['topic'];
     }
-    intro($pageDetails['name'], 'Contact MAMTA SCRO in New Delhi', 'Call or email the Yamuna Vihar office for research collaboration, recruitment, exam syllabus, media and general enquiries.');
+    intro($pageDetails['name'], 'Contact MAMTA SCRO in New Delhi', 'Contact MAMTA SCRO (' . $site['fullName'] . ') at our Yamuna Vihar, North East Delhi office for research collaboration, recruitment, exam syllabus, media and general enquiries.');
     ?>
     <section class="shell section section--compact contact-layout">
         <div class="contact-details">
-            <p class="eyebrow"><span class="signal-dot"></span>NEW DELHI, INDIA</p>
+            <p class="eyebrow"><span class="signal-dot"></span>YAMUNA VIHAR · NEW DELHI, INDIA</p>
             <h2>Yamuna Vihar office.</h2>
             <dl>
+                <div><dt>Organization</dt><dd><?= e($site['name']) ?> — <?= e($site['fullName']) ?></dd></div>
                 <div><dt>Email</dt><dd><a href="mailto:<?= e($email) ?>"><?= e($email) ?></a></dd></div>
                 <div><dt>Phone</dt><dd><a href="tel:<?= e($telephone) ?>"><?= e($phone) ?></a></dd></div>
                 <div><dt>Office</dt><dd><?= e($address) ?></dd></div>
@@ -705,7 +736,6 @@ case 'contact':
                 <div><dt>Email response target</dt><dd>Within 24 hours</dd></div>
             </dl>
             <?php button('https://www.google.com/maps/search/?api=1&query=' . rawurlencode($address), 'Get directions', 'outline'); ?>
-            <?php if ($showLegacyLinks): ?><a class="source-link" href="https://mamtascro.org/contact.php">Original MAMTA SCRO contact page <span aria-hidden="true">↗</span></a><?php endif; ?>
         </div>
         <form class="contact-form" id="enquiry" action="contact.php#enquiry" method="post">
             <h2>Email enquiry.</h2>

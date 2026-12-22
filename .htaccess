@@ -1,10 +1,45 @@
+Options -Indexes
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Protect internal PHP includes
     RewriteRule ^includes(?:/|$) - [F,L]
+
+    # Force canonical HTTPS and non-www on production domain (never affects localhost)
+    RewriteCond %{HTTP_HOST} ^www\.mamtaascro\.org$ [NC]
+    RewriteRule ^ https://mamtaascro.org%{REQUEST_URI} [R=301,L]
+    RewriteCond %{HTTP_HOST} ^mamtaascro\.org$ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteRule ^ https://mamtaascro.org%{REQUEST_URI} [R=301,L]
+
+    # Legacy PDF 301 redirects
     RewriteCond %{REQUEST_URI} ^((?:/[A-Za-z0-9._~-]+)*)/[^/]+$
     RewriteRule ^Syllabus\.pdf$ %1/assets/documents/mamta-scro-main-syllabus.pdf [R=301,L]
     RewriteCond %{REQUEST_URI} ^((?:/[A-Za-z0-9._~-]+)*)/[^/]+$
     RewriteRule ^Pre_first_paper\[11\]1\.pdf$ %1/assets/documents/mamta-scro-preliminary-papers.pdf [R=301,L]
+
+    # Dynamic SEO endpoints
     RewriteRule ^sitemap\.xml$ sitemap.php [L]
     RewriteRule ^robots\.txt$ robots.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript application/json application/xml
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/webp "access plus 6 months"
+    ExpiresByType image/png "access plus 6 months"
+    ExpiresByType image/jpeg "access plus 6 months"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
 </IfModule>

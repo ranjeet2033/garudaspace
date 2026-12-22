@@ -10,7 +10,7 @@ $vacancies = [
     ['Technician, Assistant or Clerk', 320, 'The notice lists recognized bachelor’s degrees, BTech, MA Geography, 10+2 for clerks and ITI for technicians, along with diploma and JEE Advanced routes.'],
 ];
 
-intro($pageDetails['name'], 'Careers and the 2023 vacancy archive', 'The Combined Space Cosmos notice listed 500 scientist, engineering, assistant, technician and clerical posts in 2023. The application window is closed.');
+intro($pageDetails['name'], 'MAMTA SCRO careers & 2023 vacancy archive', 'The Combined Space Cosmos recruitment notice by MAMTA SCRO (Molecule Atomic Momentum Thermo and Space Cosmos Research Organization) listed 500 scientist, engineering, assistant, technician and clerical posts in New Delhi. The 2023 application window is closed.');
 ?>
 <section class="shell section section--compact" id="recruitment-archive" aria-labelledby="recruitment-title">
     <div class="archive-heading">
@@ -35,7 +35,7 @@ intro($pageDetails['name'], 'Careers and the 2023 vacancy archive', 'The Combine
         </tbody>
         <tfoot><tr><th scope="row" colspan="2">Total posts in the 2023 notice</th><td><?= array_sum(array_column($vacancies, 1)) ?></td></tr></tfoot>
     </table>
-    <?php if ($showLegacyLinks): ?><a class="source-link" href="https://mamtascro.org/vacancy.php">Original MAMTA SCRO vacancy notice <span aria-hidden="true">↗</span></a><?php endif; ?>
+    <p class="source-link">For verification of previous recruitment records, reach out via the <a href="contact.php?topic=Careers#enquiry">MAMTA SCRO Yamuna Vihar office</a> or inspect the <a href="syllabus.php">examination syllabus</a>.</p>
 </section>
 
 <section class="closing">
