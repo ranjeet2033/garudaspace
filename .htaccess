@@ -1,0 +1,10 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^includes(?:/|$) - [F,L]
+    RewriteCond %{REQUEST_URI} ^((?:/[A-Za-z0-9._~-]+)*)/[^/]+$
+    RewriteRule ^Syllabus\.pdf$ %1/assets/documents/mamta-scro-main-syllabus.pdf [R=301,L]
+    RewriteCond %{REQUEST_URI} ^((?:/[A-Za-z0-9._~-]+)*)/[^/]+$
+    RewriteRule ^Pre_first_paper\[11\]1\.pdf$ %1/assets/documents/mamta-scro-preliminary-papers.pdf [R=301,L]
+    RewriteRule ^sitemap\.xml$ sitemap.php [L]
+    RewriteRule ^robots\.txt$ robots.php [L]
+</IfModule>
